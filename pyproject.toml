@@ -120,7 +120,7 @@ env_list = [
 [tool.tox.env.dependencies]
 description = "check for unused, missing and transitive dependencies"
 dependency_groups = [ "dev" ]
-commands = [ [ "deptry", "." ] ]
+commands = [ [ "deptry", "src" ] ]
 labels = [ "check" ]
 [tool.tox.env.sync]
 description = "run tap with sample data"
@@ -130,8 +130,8 @@ commands = [ [ "tap-mailchimp", { replace = "posargs", default = [ "--config=ENV
 description = "type checks"
 dependency_groups = [ "typing" ]
 commands = [
-  [ "mypy", { replace = "posargs", default = [ "tap_mailchimp", "tests" ], extend = true } ],
-  [ "ty", "check", { replace = "posargs", default = [ "tap_mailchimp", "tests" ], extend = true } ],
+  [ "mypy", { replace = "posargs", default = [ "src", "tests" ], extend = true } ],
+  [ "ty", "check", { replace = "posargs", default = [ "src", "tests" ], extend = true } ],
 ]
 labels = [ "check" ]
 [tool.tox.env_run_base]
