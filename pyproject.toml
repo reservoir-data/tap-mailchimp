@@ -11,11 +11,9 @@ keywords = [
   "Mailchimp",
 ]
 license = "Apache-2.0"
-requires-python = ">=3.13"
+requires-python = ">=3.15"
 classifiers = [
   "Programming Language :: Python :: 3 :: Only",
-  "Programming Language :: Python :: 3.13",
-  "Programming Language :: Python :: 3.14",
   "Programming Language :: Python :: 3.15",
   "Programming Language :: Python :: 3.16",
 ]
