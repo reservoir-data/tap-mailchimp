@@ -1,144 +1,37 @@
 name: Test tap-mailchimp
 
-permissions:
-  contents: read
-
 on:
   push:
     branches: [main]
   pull_request:
   merge_group:
-  workflow_dispatch:
   schedule:
-  # Run weekly on Monday at 12:00 PM UTC
   - cron: "0 12 * * 1"
+  workflow_dispatch:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  FORCE_COLOR: 1
-  # renovate: datasource=pypi depName=prek
-  PREK_VERSION: 0.5.7
-  # renovate: datasource=pypi depName=tox
-  TOX_VERSION: 4.67.0
-  # renovate: datasource=pypi depName=tox-uv
-  TOX_UV_VERSION: 1.37.0
-  # renovate: datasource=pypi depName=uv
-  UV_VERSION: 0.13.7
+permissions: {}
 
 jobs:
-  files-changed:
-    runs-on: ubuntu-24.04
-    name: Detect file changes
-    outputs:
-      runtime: ${{ steps.changes.outputs.runtime }}
-    steps:
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        persist-credentials: false
-    - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
-      id: changes
-      with:
-        filters: |
-          runtime:
-            - 'tap_mailchimp/**'
-            - 'tests/**'
-            - 'pyproject.toml'
-            - 'uv.lock'
-            - '.github/workflows/test.yaml'
-
-  build-package:
-    name: Build & verify package
-    needs: files-changed
-    if: ${{ needs.files-changed.outputs.runtime == 'true' }}
-    runs-on: ubuntu-24.04
-    outputs:
-      supported-python-versions: ${{ steps.baipp.outputs.supported_python_classifiers_json_array }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: hynek/build-and-inspect-python-package@67230f7b8410ae0052b39c1efc89d89fff43ff10 # v3.0.2
-        id: baipp
-
-  tests:
-    name: Test
-    runs-on: ubuntu-24.04
-    needs: build-package
-    strategy:
-      max-parallel: 2
-      matrix:
-        python-version: ${{ fromJson(needs.build-package.outputs.supported-python-versions) }}
-
-    steps:
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        persist-credentials: false
-    - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
-      with:
-        python-version: ${{ matrix.python-version }}
-        version: ${{ env.UV_VERSION }}
-    - name: Run
-      env:
-        TAP_MAILCHIMP_API_KEY: ${{ secrets.TAP_MAILCHIMP_API_KEY }}
-        TAP_MAILCHIMP_SERVER: ${{ secrets.TAP_MAILCHIMP_SERVER }}
-        TAP_MAILCHIMP_LIST_ID: ${{ secrets.TAP_MAILCHIMP_LIST_ID }}
-        MATRIX_PYTHON_VERSION: ${{ matrix.python-version }}
-      run: >
-        uvx
-        --with tox-uv=="${TOX_UV_VERSION}"
-        --with tox=="${TOX_VERSION}"
-        tox -e "${MATRIX_PYTHON_VERSION}"
-
-  static:
-    name: Static Analysis
-    runs-on: ubuntu-24.04
-    steps:
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        persist-credentials: false
-    - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
-      with:
-        version: ${{ env.UV_VERSION }}
-    - name: Install tools
-      run: >
-        uv tool install
-        --managed-python
-        --with tox-uv=="${TOX_UV_VERSION}"
-        --with tox=="${TOX_VERSION}"
-        tox
-    - name: Static Analysis
-      run: tox -m check
-
-  pre-commit:
-    name: pre-commit hooks
-    runs-on: ubuntu-24.04
-    steps:
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        persist-credentials: false
-    - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
-      with:
-        version: ${{ env.UV_VERSION }}
-    - run: >
-        uvx
-        --with prek=="${PREK_VERSION}"
-        prek run --show-diff-on-failure --all-files
-
   ci:
-    name: CI required checks
-    if: always()
-    needs:
-    - build-package
-    - tests
-    - static
-    - pre-commit
-    runs-on: ubuntu-24.04
-    steps:
-    - name: Decide whether the needed jobs succeeded or failed
-      uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
-      with:
-        jobs: ${{ toJSON(needs) }}
-        allowed-skips: build-package,tests
+    uses: reservoir-data/actions/.github/workflows/test-python.yml@v0.0.1a2
+    permissions:
+      contents: read
+      pull-requests: read
+    with:
+      pre-commit: true
+      lint-args: -m check
+      runtime-paths: |
+        tap_mailchimp/**
+        tests/**
+        pyproject.toml
+        uv.lock
+        .github/workflows/**
+    secrets:
+      test-env: |
+        TAP_MAILCHIMP_API_KEY=${{ secrets.TAP_MAILCHIMP_API_KEY }}
+        TAP_MAILCHIMP_SERVER=${{ secrets.TAP_MAILCHIMP_SERVER }}
+        TAP_MAILCHIMP_LIST_ID=${{ secrets.TAP_MAILCHIMP_LIST_ID }}
