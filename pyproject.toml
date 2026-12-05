@@ -22,7 +22,7 @@ dependencies = [
   "requests~=2.34.0",
   "requests-cache~=1.3.2",
   "singer-sdk~=0.55.0a1",
-  "toolz~=1.1.0",
+  "toolz~=1.2.0",
 ]
 [[project.authors]]
 name = "Edgar Ramírez-Mondragón"
