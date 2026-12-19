@@ -41,9 +41,9 @@ testing = [
   "pytest-github-actions-annotate-failures>=0.3",
 ]
 typing = [
-  "mypy>=2.1",
+  "mypy>=2.5",
   "toolz-stubs>=0.4",
-  "ty>=0.0.50",
+  "ty>=1.5",
   { include-group = "testing" },
 ]
 
@@ -55,7 +55,7 @@ fallback-version = "0.1.0.dev0"
 required-version = ">=0.13"
 
 [tool.ruff]
-required-version = ">=0.17"
+required-version = ">=0.17.8"
 line-length = 88
 [tool.ruff.lint]
 select = [

@@ -69,7 +69,7 @@ def _make_nullable(
         if key in key_properties or "type" not in value:
             continue
         new_schema["properties"][key]["type"] = [value["type"], "null"]
-    return new_schema  # type: ignore[no-any-return]
+    return new_schema  # mypy: ignore[no-any-return]
 
 
 class MailchimpStreamSchema(StreamSchema[ResponseKey]):
@@ -83,8 +83,8 @@ class MailchimpStreamSchema(StreamSchema[ResponseKey]):
     @override
     def get_stream_schema(
         self,
-        stream: MailchimpStream,  # type: ignore[override]
-        stream_class: type[MailchimpStream],  # type: ignore[override]
+        stream: MailchimpStream,  # mypy: ignore[override]
+        stream_class: type[MailchimpStream],  # mypy: ignore[override]
     ) -> dict[str, t.Any]:
         key = ResponseKey(
             path=stream.path,
